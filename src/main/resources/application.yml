@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: readytrack
+
+  # Default profile uses in-memory H2 so you can run this with zero setup.
+  # Switch to the 'postgres' profile (see below) once you want persistence
+  # that survives a restart, or before deploying.
+  datasource:
+    url: jdbc:h2:mem:readytrack;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+readytrack:
+  jwt:
+    # Local dev only - replace with an env var in real deployment.
+    # Generate a real secret with: openssl rand -base64 32
+    secret: ${JWT_SECRET:dev-only-secret-change-me-before-deploying-1234567890}
+    expiration-ms: 3600000 # 1 hour
+
+server:
+  port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/readytrack}
+    username: ${DB_USER:readytrack}
+    password: ${DB_PASSWORD:changeme}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate # use Flyway/Liquibase migrations in real prod - see roadmap
